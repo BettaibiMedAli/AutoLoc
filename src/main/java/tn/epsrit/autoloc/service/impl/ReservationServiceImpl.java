@@ -4,11 +4,15 @@ package tn.epsrit.autoloc.service.impl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.epsrit.autoloc.domain.enums.Client;
 import tn.epsrit.autoloc.domain.enums.Contrat;
 import tn.epsrit.autoloc.domain.enums.Reservation;
+import tn.epsrit.autoloc.domain.enums.Vehicule;
 import tn.epsrit.autoloc.exception.ResourceNotFoundException;
+import tn.epsrit.autoloc.repository.IClientRepository;
 import tn.epsrit.autoloc.repository.IContratRepository;
 import tn.epsrit.autoloc.repository.IReservationRepository;
+import tn.epsrit.autoloc.repository.IVehiculeRepository;
 import tn.epsrit.autoloc.service.IReservationService;
 
 @Service
@@ -16,10 +20,33 @@ public class ReservationServiceImpl implements IReservationService {
 
     private final IReservationRepository reservationRepository;
     private final IContratRepository contratRepository;
+    private final IClientRepository clientRepository;
+    private final IVehiculeRepository vehiculeRepository;
 
-    public ReservationServiceImpl(IReservationRepository reservationRepository, IContratRepository contratRepository) {
+    public ReservationServiceImpl(IReservationRepository reservationRepository,
+                                  IContratRepository contratRepository,
+                                  IClientRepository clientRepository,
+                                  IVehiculeRepository vehiculeRepository) {
         this.reservationRepository = reservationRepository;
         this.contratRepository = contratRepository;
+        this.clientRepository = clientRepository;
+        this.vehiculeRepository = vehiculeRepository;
+    }
+
+    private Client resolveClient(Client client) {
+        if (client == null || client.getIdClient() == null) {
+            return null;
+        }
+        return clientRepository.findById(client.getIdClient())
+                .orElseThrow(() -> new ResourceNotFoundException("Client", client.getIdClient()));
+    }
+
+    private Vehicule resolveVehicule(Vehicule vehicule) {
+        if (vehicule == null || vehicule.getIdVehicule() == null) {
+            return null;
+        }
+        return vehiculeRepository.findById(vehicule.getIdVehicule())
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", vehicule.getIdVehicule()));
     }
 
     private void attachManagedContrat(Reservation reservation) {
@@ -43,6 +70,8 @@ public class ReservationServiceImpl implements IReservationService {
         if (reservation.getIdReservation() != null) {
             throw new IllegalArgumentException("Une nouvelle reservation ne doit pas avoir d'identifiant");
         }
+        reservation.setClient(resolveClient(reservation.getClient()));
+        reservation.setVehicule(resolveVehicule(reservation.getVehicule()));
         attachManagedContrat(reservation);
         return reservationRepository.save(reservation);
     }
@@ -53,8 +82,8 @@ public class ReservationServiceImpl implements IReservationService {
         existing.setDateDebut(reservation.getDateDebut());
         existing.setDateFin(reservation.getDateFin());
         existing.setStatut(reservation.getStatut());
-        existing.setClient(reservation.getClient());
-        existing.setVehicule(reservation.getVehicule());
+        existing.setClient(resolveClient(reservation.getClient()));
+        existing.setVehicule(resolveVehicule(reservation.getVehicule()));
         attachManagedContrat(reservation);
         existing.setContrat(reservation.getContrat());
         return reservationRepository.save(existing);

@@ -3,17 +3,30 @@ package tn.epsrit.autoloc.service.impl;
 
 import org.springframework.stereotype.Service;
 import tn.epsrit.autoloc.domain.enums.Maintenance;
+import tn.epsrit.autoloc.domain.enums.Vehicule;
 import tn.epsrit.autoloc.exception.ResourceNotFoundException;
 import tn.epsrit.autoloc.repository.IMaintenanceRepository;
+import tn.epsrit.autoloc.repository.IVehiculeRepository;
 import tn.epsrit.autoloc.service.IMaintenanceService;
 
 @Service
 public class MaintenanceServiceImpl implements IMaintenanceService {
 
     private final IMaintenanceRepository maintenanceRepository;
+    private final IVehiculeRepository vehiculeRepository;
 
-    public MaintenanceServiceImpl(IMaintenanceRepository maintenanceRepository) {
+    public MaintenanceServiceImpl(IMaintenanceRepository maintenanceRepository,
+                                  IVehiculeRepository vehiculeRepository) {
         this.maintenanceRepository = maintenanceRepository;
+        this.vehiculeRepository = vehiculeRepository;
+    }
+
+    private Vehicule resolveVehicule(Vehicule vehicule) {
+        if (vehicule == null || vehicule.getIdVehicule() == null) {
+            return null;
+        }
+        return vehiculeRepository.findById(vehicule.getIdVehicule())
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", vehicule.getIdVehicule()));
     }
 
     @Override
@@ -21,6 +34,7 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         if (maintenance.getIdMaintenance() != null) {
             throw new IllegalArgumentException("Une nouvelle maintenance ne doit pas avoir d'identifiant");
         }
+        maintenance.setVehicule(resolveVehicule(maintenance.getVehicule()));
         return maintenanceRepository.save(maintenance);
     }
 
@@ -30,7 +44,7 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         existing.setDateDebut(maintenance.getDateDebut());
         existing.setDateFin(maintenance.getDateFin());
         existing.setDescription(maintenance.getDescription());
-        existing.setVehicule(maintenance.getVehicule());
+        existing.setVehicule(resolveVehicule(maintenance.getVehicule()));
         return maintenanceRepository.save(existing);
     }
 

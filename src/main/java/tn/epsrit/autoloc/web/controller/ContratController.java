@@ -2,11 +2,13 @@ package tn.epsrit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.epsrit.autoloc.domain.enums.Contrat;
 import tn.epsrit.autoloc.service.IContratService;
+import tn.epsrit.autoloc.web.dto.ContratDTO;
+import tn.epsrit.autoloc.web.mapper.ContratMapper;
 
 import java.util.List;
 
@@ -15,36 +17,38 @@ import java.util.List;
 @RequestMapping("/contrats")
 @RequiredArgsConstructor
 public class ContratController {
+
     private final IContratService contratService;
+    private final ContratMapper contratMapper;
 
     @GetMapping
     @Operation(summary = "Consulter tous les contrats")
-    public List<Contrat> findAll() {
-        return contratService.findAll();
+    public List<ContratDTO> findAll() {
+        return contratMapper.toDtoList(contratService.findAll());
     }
 
-    @Operation(summary = "Consulter un contrat par son ID")
     @GetMapping("/{id}")
-    public Contrat findById(@PathVariable Long id) {
-        return contratService.findById(id);
+    @Operation(summary = "Consulter un contrat par son ID")
+    public ContratDTO findById(@PathVariable Long id) {
+        return contratMapper.toDto(contratService.findById(id));
     }
 
+    @PostMapping
     @Operation(summary = "Créer un contrat")
     @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping
-    public Contrat create(@RequestBody Contrat contrat) {
-        return contratService.create(contrat);
+    public ContratDTO create(@Valid @RequestBody ContratDTO dto) {
+        return contratMapper.toDto(contratService.create(contratMapper.toEntity(dto)));
     }
 
+    @PutMapping
     @Operation(summary = "Modifier un contrat")
     @ResponseStatus(HttpStatus.OK)
-    @PutMapping
-    public Contrat update(@RequestBody Contrat contrat) {
-        return contratService.update(contrat.getIdContrat(), contrat);
+    public ContratDTO update(@Valid @RequestBody ContratDTO dto) {
+        return contratMapper.toDto(contratService.update(dto.idContrat(), contratMapper.toEntity(dto)));
     }
 
-    @Operation(summary = "Supprimer un contrat")
     @DeleteMapping("/{id}")
+    @Operation(summary = "Supprimer un contrat")
     public void delete(@PathVariable Long id) {
         contratService.deleteById(id);
     }

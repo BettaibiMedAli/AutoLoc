@@ -2,11 +2,13 @@ package tn.epsrit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.epsrit.autoloc.domain.enums.Agence;
 import tn.epsrit.autoloc.service.IAgenceService;
+import tn.epsrit.autoloc.web.dto.AgenceDTO;
+import tn.epsrit.autoloc.web.mapper.AgenceMapper;
 
 import java.util.List;
 
@@ -17,31 +19,32 @@ import java.util.List;
 public class AgenceController {
 
     private final IAgenceService agenceService;
+    private final AgenceMapper agenceMapper;
 
     @GetMapping
     @Operation(summary = "Consulter toutes les agences")
-    public List<Agence> findAll() {
-        return agenceService.findAll();
+    public List<AgenceDTO> findAll() {
+        return agenceMapper.toDtoList(agenceService.findAll());
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter une agence par son ID")
-    public Agence findById(@PathVariable Long id) {
-        return agenceService.findById(id);
+    public AgenceDTO findById(@PathVariable Long id) {
+        return agenceMapper.toDto(agenceService.findById(id));
     }
 
     @PostMapping
     @Operation(summary = "Créer une agence")
     @ResponseStatus(HttpStatus.CREATED)
-    public Agence create(@RequestBody Agence agence) {
-        return agenceService.create(agence);
+    public AgenceDTO create(@Valid @RequestBody AgenceDTO dto) {
+        return agenceMapper.toDto(agenceService.create(agenceMapper.toEntity(dto)));
     }
 
     @PutMapping
     @Operation(summary = "Modifier une agence")
     @ResponseStatus(HttpStatus.OK)
-    public Agence update(@RequestBody Agence agence) {
-        return agenceService.update(agence);
+    public AgenceDTO update(@Valid @RequestBody AgenceDTO dto) {
+        return agenceMapper.toDto(agenceService.update(agenceMapper.toEntity(dto)));
     }
 
     @DeleteMapping("/{id}")

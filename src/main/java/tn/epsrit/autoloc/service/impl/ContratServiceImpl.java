@@ -37,12 +37,7 @@ public class ContratServiceImpl implements IContratService {
         existant.setDateSignature(contrat.getDateSignature());
         existant.setMontantTotal(contrat.getMontantTotal());
         existant.setValide(contrat.isValide());
-        existant.getPaiements().clear();
-        if (contrat.getPaiements() != null) {
-            contrat.getPaiements().forEach(paiement -> paiement.setContrat(existant));
-            existant.getPaiements().addAll(contrat.getPaiements());
-        }
-
+        // les paiements ne sont pas dans ContratDTO : ils restent gérés via /paiements
         return contratRepository.save(existant);
     }
     @Override
