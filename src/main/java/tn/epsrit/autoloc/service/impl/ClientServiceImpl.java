@@ -1,6 +1,9 @@
 
 package tn.epsrit.autoloc.service.impl;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 import org.springframework.stereotype.Service;
 import tn.epsrit.autoloc.domain.enums.Client;
@@ -53,5 +56,31 @@ public class ClientServiceImpl implements IClientService {
     @Override
     public List<Client> findAll() {
         return clientRepository.findAll();
+    }
+
+    // ---------- Atelier 8 ----------
+
+    @Override
+    public Client findByEmail(String email) {
+        return clientRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Client introuvable avec l'email " + email));
+    }
+
+    @Override
+    public Client findByNumPermis(String numPermis) {
+        return clientRepository.findByNumPermis(numPermis)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Client introuvable avec le permis " + numPermis));
+    }
+
+    @Override
+    public List<Client> findByNomContaining(String nom) {
+        return clientRepository.findByNomContaining(nom);
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return clientRepository.existsByEmail(email);
     }
 }

@@ -1,5 +1,7 @@
 package tn.epsrit.autoloc.service.impl;
 
+import tn.epsrit.autoloc.web.dto.ChiffreAffaireAgenceDTO;
+
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -46,5 +48,12 @@ public class ContratServiceImpl implements IContratService {
             throw new ResourceNotFoundException("Contrat", id);
         }
         contratRepository.deleteById(id);
+    }
+
+    // ---------- Atelier 8 ----------
+
+    @Override
+    public List<ChiffreAffaireAgenceDTO> chiffreAffaireParAgence() {
+        return contratRepository.chiffreAffaireParAgence();
     }
 }

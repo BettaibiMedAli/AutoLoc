@@ -26,7 +26,7 @@ public class Vehicule {
     private String modele;
     private CategorieVehicule categorie;
     private BigDecimal tarifJournalier;
-    private StatutReservation statut;
+    private StatutVehicule statut;
 
     @JsonIgnoreProperties({"employes","vehicules"})
     @ManyToOne

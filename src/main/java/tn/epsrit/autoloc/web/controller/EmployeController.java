@@ -1,5 +1,7 @@
 package tn.epsrit.autoloc.web.controller;
 
+import tn.epsrit.autoloc.domain.enums.RoleEmploye;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -51,5 +53,25 @@ public class EmployeController {
     @Operation(summary = "Supprimer un employé")
     public void delete(@PathVariable Long id) {
         employeService.delete(id);
+    }
+
+    // ---------- Atelier 8 ----------
+
+    @GetMapping("/agence-nom")
+    @Operation(summary = "Lister les employés d'une agence par son nom")
+    public List<EmployeDTO> findByAgenceNom(@RequestParam String nomAgence) {
+        return employeMapper.toDtoList(employeService.findByAgenceNom(nomAgence));
+    }
+
+    @GetMapping("/agence/{agenceId}/role/{role}")
+    @Operation(summary = "Lister les employés d'une agence selon leur rôle")
+    public List<EmployeDTO> findByAgenceAndRole(@PathVariable Long agenceId, @PathVariable RoleEmploye role) {
+        return employeMapper.toDtoList(employeService.findByAgenceAndRole(agenceId, role));
+    }
+
+    @GetMapping("/nom")
+    @Operation(summary = "Rechercher les employés dont le nom contient un texte")
+    public List<EmployeDTO> findByNomContaining(@RequestParam String nom) {
+        return employeMapper.toDtoList(employeService.findByNomContaining(nom));
     }
 }

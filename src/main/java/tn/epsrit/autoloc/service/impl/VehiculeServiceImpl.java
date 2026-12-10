@@ -1,12 +1,22 @@
 
 package tn.epsrit.autoloc.service.impl;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.epsrit.autoloc.domain.enums.Agence;
+import tn.epsrit.autoloc.domain.enums.CategorieVehicule;
 import tn.epsrit.autoloc.domain.enums.Equipement;
+import tn.epsrit.autoloc.domain.enums.StatutReservation;
+import tn.epsrit.autoloc.domain.enums.StatutVehicule;
 import tn.epsrit.autoloc.domain.enums.Vehicule;
 import tn.epsrit.autoloc.exception.ResourceNotFoundException;
 import tn.epsrit.autoloc.repository.IAgenceRepository;
@@ -96,5 +106,177 @@ public class VehiculeServiceImpl implements IVehiculeService {
         return vehiculeRepository.findAll();
     }
 
+    // ---------- requêtes JPQL / dérivées ----------
 
+    @Override
+    public Vehicule findByImmatriculation(String immatriculation) {
+        return vehiculeRepository.findByImmatriculation(immatriculation)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Aucun véhicule avec l'immatriculation " + immatriculation));
+    }
+
+    @Override
+    public List<Vehicule> findByMarque(String marque) {
+        return vehiculeRepository.findByMarqueIgnoreCase(marque);
+    }
+
+    @Override
+    public List<Vehicule> findByMarqueContaining(String marque) {
+        return vehiculeRepository.findByMarqueContainingIgnoreCase(marque);
+    }
+
+    @Override
+    public List<Vehicule> findByModeleStartingWith(String modele) {
+        return vehiculeRepository.findByModeleStartingWithIgnoreCase(modele);
+    }
+
+    @Override
+    public List<Vehicule> findByTarifJournalierGreaterThan(BigDecimal tarif) {
+        return vehiculeRepository.findByTarifJournalierGreaterThan(tarif);
+    }
+
+    @Override
+    public List<Vehicule> findByTarifJournalierLessThan(BigDecimal tarif) {
+        return vehiculeRepository.findByTarifJournalierLessThan(tarif);
+    }
+
+    @Override
+    public List<Vehicule> findByTarifJournalierGreaterThanEqual(BigDecimal tarif) {
+        return vehiculeRepository.findByTarifJournalierGreaterThanEqual(tarif);
+    }
+
+    @Override
+    public List<Vehicule> findByMarqueAndStatut(String marque, StatutVehicule statut) {
+        return vehiculeRepository.findByMarqueIgnoreCaseAndStatut(marque, statut);
+    }
+
+    @Override
+    public List<Vehicule> findByCategories(Collection<CategorieVehicule> categories) {
+        return vehiculeRepository.findByCategorieIn(categories);
+    }
+
+    @Override
+    public List<Vehicule> findByMarqueAndTarifInferieur(String marque, BigDecimal tarif) {
+        return vehiculeRepository.findByMarqueIgnoreCaseAndTarifJournalierLessThan(marque, tarif);
+    }
+
+    @Override
+    public List<Vehicule> findDisponiblesOrderByTarifAsc() {
+        return vehiculeRepository.findByStatutOrderByTarifJournalierAsc(StatutVehicule.DISPONIBLE);
+    }
+
+    @Override
+    public List<Vehicule> findAllOrderByTarifDesc() {
+        return vehiculeRepository.findAllByOrderByTarifJournalierDesc();
+    }
+
+    @Override
+    public List<Vehicule> findByStatut(StatutVehicule statut) {
+        return vehiculeRepository.findByStatut(statut);
+    }
+
+    @Override
+    public List<Vehicule> findByCategorie(CategorieVehicule categorie) {
+        return vehiculeRepository.findByCategorie(categorie);
+    }
+
+    @Override
+    public List<Vehicule> findByAgence(Long agenceId) {
+        return vehiculeRepository.findByAgence_IdAgence(agenceId);
+    }
+
+    @Override
+    public List<Vehicule> getVehiculesByAgence(Long idAgence) {
+        return vehiculeRepository.getVehiculesByAgence(idAgence);
+    }
+
+    @Override
+    public List<Object[]> countVehiculesByAgence() {
+        return vehiculeRepository.countVehiculesByAgence();
+    }
+
+    @Override
+    @Transactional
+    public Vehicule affecterVehicule(Long idVehicule, Long idAgence) {
+        Vehicule vehicule = findById(idVehicule);
+        Agence nouvelleAgence = agenceRepository.findById(idAgence)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", idAgence));
+
+        if (vehicule.getAgence() != null) {
+            vehicule.getAgence().getVehicules().remove(vehicule);
+        }
+        vehicule.setAgence(nouvelleAgence);
+        nouvelleAgence.getVehicules().add(vehicule);
+        return vehiculeRepository.save(vehicule);
+    }
+
+    @Override
+    @Transactional
+    public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = findById(idVehicule);
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement));
+
+        if (!vehicule.getEquipements().contains(equipement)) {
+            vehicule.getEquipements().add(equipement);
+            equipement.getVehicules().add(vehicule);
+        }
+        return vehiculeRepository.save(vehicule);
+    }
+
+    @Override
+    @Transactional
+    public Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = findById(idVehicule);
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement));
+
+        vehicule.getEquipements().remove(equipement);
+        equipement.getVehicules().remove(vehicule);
+        return vehiculeRepository.save(vehicule);
+    }
+
+    @Override
+    public List<Vehicule> findDisponibles(LocalDate debut, LocalDate fin,
+                                          Collection<StatutReservation> statuts) {
+        return vehiculeRepository.findDisponibles(debut, fin, statuts);
+    }
+
+    // ---------- Atelier 8 ----------
+
+    @Override
+    public List<Vehicule> findByAgenceVille(String ville) {
+        return vehiculeRepository.findByAgenceVille(ville);
+    }
+
+    @Override
+    public Page<Vehicule> findByStatut(StatutVehicule statut, Pageable pageable) {
+        return vehiculeRepository.findByStatut(statut, pageable);
+    }
+
+    @Override
+    public List<Vehicule> findByAgenceVilleAndCategorie(String ville, CategorieVehicule categorie) {
+        return vehiculeRepository.findByAgence_VilleAndCategorie(ville, categorie);
+    }
+
+    @Override
+    public boolean existsByIdAndStatut(Long vehiculeId, StatutVehicule statut) {
+        return vehiculeRepository.existsByIdVehiculeAndStatut(vehiculeId, statut);
+    }
+
+    @Override
+    public long countByStatut(StatutVehicule statut) {
+        return vehiculeRepository.countByStatut(statut);
+    }
+
+    @Override
+    public List<Vehicule> findAllOrderByTarifAsc() {
+        return vehiculeRepository.findAllByOrderByTarifJournalierAsc();
+    }
+
+    @Override
+    public List<Vehicule> rechercherVehiculesDisponibles(String ville, CategorieVehicule categorie,
+                                                         LocalDate dateDebut, LocalDate dateFin) {
+        return vehiculeRepository.rechercherVehiculesDisponibles(ville, categorie, dateDebut, dateFin);
+    }
 }

@@ -1,5 +1,8 @@
 package tn.epsrit.autoloc.web.controller;
 
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -51,5 +54,21 @@ public class PaiementController {
     @Operation(summary = "Supprimer un paiement")
     public void delete(@PathVariable Long id) {
         paiementService.delete(id);
+    }
+
+    // ---------- Atelier 8 ----------
+
+    @GetMapping("/contrat/{contratId}")
+    @Operation(summary = "Lister les paiements d'un contrat")
+    public List<PaiementDTO> findByContrat(@PathVariable Long contratId) {
+        return paiementMapper.toDtoList(paiementService.findByContrat(contratId));
+    }
+
+    @GetMapping("/date-entre")
+    @Operation(summary = "Lister les paiements entre deux dates")
+    public List<PaiementDTO> findByDatePaiementBetween(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate debut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fin) {
+        return paiementMapper.toDtoList(paiementService.findByDatePaiementBetween(debut, fin));
     }
 }

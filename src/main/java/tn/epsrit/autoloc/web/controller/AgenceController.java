@@ -52,4 +52,18 @@ public class AgenceController {
     public void delete(@PathVariable Long id) {
         agenceService.delete(id);
     }
+
+    // ---------- Atelier 8 ----------
+
+    @GetMapping("/ville")
+    @Operation(summary = "Rechercher une agence par ville")
+    public AgenceDTO findByVille(@RequestParam String ville) {
+        return agenceMapper.toDto(agenceService.findByVille(ville));
+    }
+
+    @GetMapping("/nom")
+    @Operation(summary = "Rechercher une agence dont le nom contient un texte")
+    public AgenceDTO findByNomContaining(@RequestParam String nom) {
+        return agenceMapper.toDto(agenceService.findByNomContaining(nom));
+    }
 }

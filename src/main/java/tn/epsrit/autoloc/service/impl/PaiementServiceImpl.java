@@ -1,6 +1,8 @@
 
 package tn.epsrit.autoloc.service.impl;
 
+import java.time.LocalDate;
+
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -79,4 +81,15 @@ public class PaiementServiceImpl implements IPaiementService {
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat", contratId));
     }
 
+    // ---------- Atelier 8 ----------
+
+    @Override
+    public List<Paiement> findByContrat(Long contratId) {
+        return paiementRepository.findByContrat_IdContrat(contratId);
+    }
+
+    @Override
+    public List<Paiement> findByDatePaiementBetween(LocalDate debut, LocalDate fin) {
+        return paiementRepository.findByDatePaiementBetween(debut, fin);
+    }
 }

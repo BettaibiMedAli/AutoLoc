@@ -1,12 +1,19 @@
 
 package tn.epsrit.autoloc.service.impl;
 
+import org.springframework.data.domain.Pageable;
+import tn.epsrit.autoloc.web.dto.TopClientDTO;
+
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.epsrit.autoloc.domain.enums.Client;
 import tn.epsrit.autoloc.domain.enums.Contrat;
 import tn.epsrit.autoloc.domain.enums.Reservation;
+import tn.epsrit.autoloc.domain.enums.StatutReservation;
 import tn.epsrit.autoloc.domain.enums.Vehicule;
 import tn.epsrit.autoloc.exception.ResourceNotFoundException;
 import tn.epsrit.autoloc.repository.IClientRepository;
@@ -105,5 +112,88 @@ public class ReservationServiceImpl implements IReservationService {
     @Override
     public java.util.List<Reservation> findAll() {
         return reservationRepository.findAll();
+    }
+
+    // ---------- requêtes JPQL / dérivées ----------
+
+    @Override
+    public List<Reservation> findByClient(Long clientId) {
+        return reservationRepository.findByClient_IdClient(clientId);
+    }
+
+    @Override
+    public List<Reservation> getReservationsByClient(Long idClient) {
+        return reservationRepository.getReservationsByClient(idClient);
+    }
+
+    @Override
+    public List<Object[]> countReservationsByClient() {
+        return reservationRepository.countReservationsByClient();
+    }
+
+    @Override
+    public List<Reservation> findByVehicule(Long vehiculeId) {
+        return reservationRepository.findByVehicule_IdVehicule(vehiculeId);
+    }
+
+    @Override
+    public List<Reservation> findByStatut(StatutReservation statut) {
+        return reservationRepository.findByStatut(statut);
+    }
+
+    @Override
+    public List<Reservation> findByDateDebutAfter(LocalDate date) {
+        return reservationRepository.findByDateDebutAfter(date);
+    }
+
+    @Override
+    public List<Reservation> findByDateFinBefore(LocalDate date) {
+        return reservationRepository.findByDateFinBefore(date);
+    }
+
+    @Override
+    @Transactional
+    public Reservation changerStatut(Long reservationId, StatutReservation nouveauStatut) {
+        Reservation reservation = findById(reservationId);
+        StatutReservation statutActuel = reservation.getStatut();
+        if (!statutActuel.autoriseTransitionVers(nouveauStatut)) {
+            throw new IllegalStateException(
+                    "Transition de statut interdite : " + statutActuel + " vers " + nouveauStatut);
+        }
+        reservation.setStatut(nouveauStatut);
+        return reservationRepository.save(reservation);
+    }
+
+    @Override
+    public boolean existsChevauchement(Long vehiculeId, LocalDate debut, LocalDate fin,
+                                       Collection<StatutReservation> statuts) {
+        return reservationRepository.existsChevauchement(vehiculeId, debut, fin, statuts);
+    }
+
+    // ---------- Atelier 8 ----------
+
+    @Override
+    public List<Reservation> findByDateDebutBetween(LocalDate debut, LocalDate fin) {
+        return reservationRepository.findByDateDebutBetween(debut, fin);
+    }
+
+    @Override
+    public List<Reservation> findByDateFinAfter(LocalDate date) {
+        return reservationRepository.findByDateFinAfter(date);
+    }
+
+    @Override
+    public List<Reservation> findByStatutAndAgence(StatutReservation statut, Long agenceId) {
+        return reservationRepository.findByStatutAndVehicule_Agence_IdAgence(statut, agenceId);
+    }
+
+    @Override
+    public boolean existsByVehiculeAndStatut(Long vehiculeId, StatutReservation statut) {
+        return reservationRepository.existsByVehicule_IdVehiculeAndStatut(vehiculeId, statut);
+    }
+
+    @Override
+    public List<TopClientDTO> topClients(Pageable pageable) {
+        return reservationRepository.topClients(pageable);
     }
 }

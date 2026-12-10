@@ -1,6 +1,9 @@
 
 package tn.epsrit.autoloc.service.impl;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 import org.springframework.stereotype.Service;
 import tn.epsrit.autoloc.domain.enums.Agence;
@@ -51,5 +54,21 @@ public class AgenceServiceImpl implements IAgenceService {
             throw new ResourceNotFoundException("Agence", id);
         }
         agenceRepository.deleteById(id);
+    }
+
+    // ---------- Atelier 8 ----------
+
+    @Override
+    public Agence findByVille(String ville) {
+        return agenceRepository.findByVille(ville)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Aucune agence dans la ville " + ville));
+    }
+
+    @Override
+    public Agence findByNomContaining(String nom) {
+        return agenceRepository.findByNomContaining(nom)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Aucune agence dont le nom contient " + nom));
     }
 }

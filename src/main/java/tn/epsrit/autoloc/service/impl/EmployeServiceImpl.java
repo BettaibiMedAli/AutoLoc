@@ -1,6 +1,8 @@
 
 package tn.epsrit.autoloc.service.impl;
 
+import tn.epsrit.autoloc.domain.enums.RoleEmploye;
+
 import java.util.List;
 import org.springframework.stereotype.Service;
 import tn.epsrit.autoloc.domain.enums.Agence;
@@ -71,5 +73,22 @@ public class EmployeServiceImpl implements IEmployeService {
             throw new ResourceNotFoundException("Employe", id);
         }
         employeRepository.deleteById(id);
+    }
+
+    // ---------- Atelier 8 ----------
+
+    @Override
+    public List<Employe> findByAgenceNom(String nomAgence) {
+        return employeRepository.findByAgenceNom(nomAgence);
+    }
+
+    @Override
+    public List<Employe> findByAgenceAndRole(Long agenceId, RoleEmploye role) {
+        return employeRepository.findByAgence_IdAgenceAndRoleEmploye(agenceId, role);
+    }
+
+    @Override
+    public List<Employe> findByNomContaining(String nom) {
+        return employeRepository.findByNomContaining(nom);
     }
 }

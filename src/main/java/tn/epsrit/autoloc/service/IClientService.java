@@ -10,4 +10,9 @@ public interface IClientService {
     Client delete(Long id);
     Client findById(Long id);
     List<Client> findAll();
+
+    Client findByEmail(String email);
+    Client findByNumPermis(String numPermis);
+    List<Client> findByNomContaining(String nom);
+    boolean existsByEmail(String email);
 }

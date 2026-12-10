@@ -52,4 +52,30 @@ public class ClientController {
     public void delete(@PathVariable Long id) {
         clientService.delete(id);
     }
+
+    // ---------- Atelier 8 ----------
+
+    @GetMapping("/email")
+    @Operation(summary = "Rechercher un client par email")
+    public ClientDTO findByEmail(@RequestParam String email) {
+        return clientMapper.toDto(clientService.findByEmail(email));
+    }
+
+    @GetMapping("/permis")
+    @Operation(summary = "Rechercher un client par numéro de permis")
+    public ClientDTO findByNumPermis(@RequestParam String numPermis) {
+        return clientMapper.toDto(clientService.findByNumPermis(numPermis));
+    }
+
+    @GetMapping("/nom")
+    @Operation(summary = "Rechercher les clients dont le nom contient un texte")
+    public List<ClientDTO> findByNomContaining(@RequestParam String nom) {
+        return clientMapper.toDtoList(clientService.findByNomContaining(nom));
+    }
+
+    @GetMapping("/existe-email")
+    @Operation(summary = "Vérifier si un email est déjà utilisé")
+    public boolean existsByEmail(@RequestParam String email) {
+        return clientService.existsByEmail(email);
+    }
 }
